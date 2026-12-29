@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Check, Copy, Download, Send, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Copy, Download, Send, X } from 'lucide-react';
 import { COPY, detectBrowserLocale, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n';
 import type { Plan, Release, SiteConfig } from '@/lib/types';
 import { createVistunoBrowserClient } from '@/lib/supabase/client';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { ScrollRevealObserver } from './ScrollRevealObserver';
 
 interface LandingClientProps {
   config: SiteConfig;
@@ -15,19 +16,60 @@ interface LandingClientProps {
   releases: Release[];
 }
 
-const MARQUEE_ITEMS = [
+const FORMAT_MARQUEE = [
   'Android TV',
   'Google TV',
   'Fire TV',
   'Web App',
-  'Xtream Codes API',
   'M3U / M3U8',
-  'EPG 24h Automático',
-  'D-Pad 120fps',
-  'Buffer Antitravamento',
-  'VISTUNO KIDS com PIN',
-  'Multi-Tela',
+  'Xtream Codes API',
+  'EPG XMLTV 24h',
+  'HLS & MPEG-TS',
+  'Buffer 6s–120s',
+  'D-Pad Multi-TV',
   'Zero Anúncios',
+  'Sem Conteúdo Incluso',
+];
+
+const USAGE_STEPS = [
+  {
+    num: '01',
+    title: 'Abrir ou instalar o reprodutor',
+    body: 'Acesse o Web App diretamente pelo navegador ou baixe o APK oficial para Android TV, Google TV ou Fire TV na página de Downloads.',
+  },
+  {
+    num: '02',
+    title: 'Conectar sua própria lista',
+    body: 'Insira uma URL M3U/M3U8, arquivo local ou credenciais Xtream Codes de sua titularidade. O VISTUNO não fornece nem hospeda listas.',
+  },
+  {
+    num: '03',
+    title: 'Organizar e reproduzir',
+    body: 'Navegue pelo controle remoto, consulte o guia EPG 24h, ajuste o buffer antitravamento e separe perfis ou controle parental por PIN.',
+  },
+];
+
+const CAPABILITIES = [
+  {
+    num: '01',
+    title: 'Reprodutor neutro e local',
+    body: 'Lê listas M3U, M3U8 e API Xtream Codes diretamente a partir do seu aparelho. Playlists, histórico e favoritos permanecem armazenados localmente.',
+  },
+  {
+    num: '02',
+    title: 'Player interno com controle de buffer',
+    body: 'Linha do tempo interativa, seleção de qualidade, faixas e saída de áudio, legendas, proporção de tela, 5 perfis de buffer (6s a 120s) e opção de player externo.',
+  },
+  {
+    num: '03',
+    title: 'Controle remoto Multi-TV',
+    body: 'Navegação D-Pad em 120fps compatível com Android TV, Google TV, Fire TV, Mi Box, Samsung e LG, com remapeamento de botões e menu rápido ao segurar OK.',
+  },
+  {
+    num: '04',
+    title: 'EPG 24h, Perfis e Controle Parental',
+    body: 'Guia de programação com atualização diária automática, agrupamento de sinais (4K/FHD/HD/SD), Multi-Tela e espaço infantil com PIN de 4 dígitos.',
+  },
 ];
 
 export function LandingClient({ config }: LandingClientProps) {
@@ -36,11 +78,11 @@ export function LandingClient({ config }: LandingClientProps) {
   const [lightboxSrc, setLightboxSrc] = useState<{ src: string; caption: string } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Quiet Contact / Waitlist / DMCA drawer
+  // Quiet Contact / Support / DMCA drawer
   const [showContact, setShowContact] = useState(false);
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
-  const [formCategory, setFormCategory] = useState<'waitlist' | 'support' | 'dmca' | 'partnership'>('waitlist');
+  const [formCategory, setFormCategory] = useState<'support' | 'waitlist' | 'dmca' | 'partnership'>('support');
   const [formMessage, setFormMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -57,29 +99,6 @@ export function LandingClient({ config }: LandingClientProps) {
       document.documentElement.dir = meta.dir;
     }
   }, [locale]);
-
-  // Smooth IntersectionObserver scroll reveals (CSS transform + opacity)
-  useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>('.v-reveal'));
-    if (nodes.length === 0) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      nodes.forEach((n) => n.classList.add('is-visible'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, []);
 
   const t = COPY[locale];
   const activeScreen = t.screens.tabs[activeScreenIdx] ?? t.screens.tabs[0];
@@ -122,38 +141,38 @@ export function LandingClient({ config }: LandingClientProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* CSS Scroll-Driven Progress Hairline */}
-      <div className="v-scroll-progress" aria-hidden="true" />
-
+      <ScrollRevealObserver />
       <SiteHeader locale={locale} onChangeLocale={setLocale} webAppUrl={config.web_app_url} />
 
       <main className="flex-1">
         {/* ================================================================ */}
-        {/* 1. RESTRAINED EDITORIAL HERO + CINEMA TV PRODUCT STAGE           */}
+        {/* 1. FACTUAL UTILITY HERO + REAL TV INTERFACE STAGE                */}
         {/* ================================================================ */}
         <section className="relative overflow-hidden">
-          {/* Ultra-subtle breathing cinema backglow behind TV frame */}
           <div
             aria-hidden="true"
-            className="v-cinema-glow pointer-events-none absolute left-1/2 top-[44%] h-[340px] w-[720px] max-w-[90vw] rounded-full bg-accent/[0.09] blur-[120px]"
+            className="v-cinema-glow pointer-events-none absolute left-1/2 top-[42%] h-[320px] w-[680px] max-w-[90vw] rounded-full bg-accent/[0.08] blur-[120px]"
           />
 
           <div className="relative mx-auto max-w-5xl px-5 pt-20 pb-20 md:pt-28 md:pb-24">
             <div className="mx-auto max-w-3xl text-center">
               <h1
-                className="font-display font-bold tracking-[-0.04em] text-ink leading-[1.03]"
-                style={{ fontSize: 'clamp(2.45rem, 6vw, 4.75rem)' }}
+                className="font-display font-bold tracking-[-0.04em] text-ink leading-[1.04]"
+                style={{ fontSize: 'clamp(2.3rem, 5.6vw, 4.4rem)' }}
               >
                 <span className="block overflow-hidden">
-                  <span className="v-hero-line block">{t.hero.title}</span>
+                  <span className="v-hero-line block">VISTUNO</span>
                 </span>
                 <span className="block overflow-hidden">
-                  <span className="v-hero-line-delay block text-ink/70">{t.hero.titleAccent}</span>
+                  <span className="v-hero-line-delay block text-ink/70">
+                    Reprodutor de mídia para suas playlists.
+                  </span>
                 </span>
               </h1>
 
-              <p className="v-hero-fade mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted md:text-[17px]">
-                {t.hero.subtitle}
+              <p className="v-hero-fade mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted">
+                Aplicativo reprodutor gratuito e sem anúncios para organizar listas M3U, M3U8 e
+                Xtream Codes em Android TV, Google TV, Fire TV e navegador.
               </p>
 
               <div className="v-hero-actions mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -163,7 +182,7 @@ export function LandingClient({ config }: LandingClientProps) {
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-ink transition duration-200 hover:brightness-105"
                 >
-                  <span>{t.hero.primaryCta}</span>
+                  <span>Abrir Web App</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
 
@@ -172,14 +191,17 @@ export function LandingClient({ config }: LandingClientProps) {
                   className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-surface/80 px-6 py-3 text-sm font-medium text-ink transition duration-200 hover:border-white/25 hover:bg-elevated"
                 >
                   <Download className="h-4 w-4 text-muted" />
-                  <span>{t.hero.secondaryCta}</span>
+                  <span>Downloads (v{config.app_version})</span>
                 </Link>
               </div>
 
-              <p className="v-hero-actions mt-5 text-xs text-muted/80">{t.hero.disclaimer}</p>
+              <p className="v-hero-actions mx-auto mt-5 max-w-xl text-xs leading-relaxed text-muted/85">
+                Aviso importante: o VISTUNO é exclusivamente um reprodutor de mídia. Não fornece, não
+                hospeda e não comercializa canais de TV, filmes, séries ou playlists IPTV.
+              </p>
             </div>
 
-            {/* Massive Real Product Stage (16:9 Living-Room Display) */}
+            {/* Real 16:9 Interface Stage */}
             <div className="v-stage-enter mt-14 md:mt-16">
               <div className="v-tv-bezel rounded-[20px] border border-white/10 bg-[#050608] p-2 sm:p-3 shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
                 <button
@@ -196,7 +218,6 @@ export function LandingClient({ config }: LandingClientProps) {
                 </button>
               </div>
 
-              {/* Minimal Underline Switcher — Zero Pill Clutter */}
               <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
                 <div className="flex flex-wrap items-center justify-center gap-5">
                   {t.screens.tabs.map((tab, idx) => {
@@ -230,12 +251,12 @@ export function LandingClient({ config }: LandingClientProps) {
         </section>
 
         {/* ================================================================ */}
-        {/* 2. QUIET INFINITE CSS MARQUEE                                    */}
+        {/* 2. QUIET FORMATS & PLATFORMS MARQUEE                             */}
         {/* ================================================================ */}
-        <section className="border-y border-white/[0.06] py-4">
+        <section className="v-hairline-glow border-y border-white/[0.06] py-4">
           <div className="v-marquee-mask overflow-hidden">
             <div className="v-marquee-track gap-10 pr-10 font-mono text-xs text-muted">
-              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+              {[...FORMAT_MARQUEE, ...FORMAT_MARQUEE].map((item, i) => (
                 <span key={`${item}-${i}`} className="inline-flex items-center gap-10 shrink-0">
                   <span>{item}</span>
                   <span className="h-1 w-1 rounded-full bg-white/20" />
@@ -246,91 +267,83 @@ export function LandingClient({ config }: LandingClientProps) {
         </section>
 
         {/* ================================================================ */}
-        {/* 3. ARCHITECTURAL SPEC ROWS (ZERO ICON BOXES, ZERO NESTED CARDS)  */}
+        {/* 3. FACTUAL USAGE GUIDE + TECHNICAL CAPABILITIES                  */}
         {/* ================================================================ */}
-        <section id="recursos" className="mx-auto max-w-5xl px-5 py-24 md:py-32">
-          <div className="v-reveal max-w-xl">
-            <h2
-              className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
-              style={{ fontSize: 'clamp(1.9rem, 4vw, 3rem)' }}
-            >
-              {t.features.title}
-            </h2>
-          </div>
-
-          <div className="mt-14 divide-y divide-white/[0.07] border-y border-white/[0.07]">
-            {t.features.items.map((feat, idx) => (
-              <div
-                key={feat.title}
-                className="v-reveal v-spec-row grid grid-cols-1 gap-4 py-8 md:grid-cols-12 md:items-baseline md:gap-8"
-                style={{ transitionDelay: `${idx * 70}ms` }}
+        <section id="recursos" className="mx-auto max-w-5xl px-5 py-24 md:py-28 space-y-24">
+          {/* Como usar */}
+          <div>
+            <div className="v-reveal max-w-xl">
+              <h2
+                className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
+                style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.6rem)' }}
               >
-                <span className="font-mono text-xs text-muted md:col-span-1">
-                  0{idx + 1}
-                </span>
-                <h3 className="v-spec-title font-display text-xl font-semibold tracking-[-0.02em] text-ink/90 md:col-span-5">
-                  {feat.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted md:col-span-6">
-                  {feat.body}
-                </p>
-              </div>
-            ))}
+                Como utilizar o reprodutor
+              </h2>
+            </div>
+
+            <div className="mt-12 grid grid-cols-1 gap-8 border-t border-white/[0.07] pt-10 md:grid-cols-3">
+              {USAGE_STEPS.map((step, idx) => (
+                <div
+                  key={step.num}
+                  className="v-reveal space-y-3"
+                  style={{ transitionDelay: `${idx * 80}ms` }}
+                >
+                  <span className="font-mono text-xs text-accent">{step.num}</span>
+                  <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-ink">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted">{step.body}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </section>
 
-        {/* ================================================================ */}
-        {/* 4. SINGLE EDITORIAL SPOTLIGHT: VISTUNO KIDS                      */}
-        {/* ================================================================ */}
-        <section className="mx-auto max-w-5xl px-5 pb-24 md:pb-32">
-          <div className="v-reveal space-y-6">
-            <button
-              type="button"
-              onClick={() =>
-                setLightboxSrc({
-                  src: '/screenshots/kids-promo.jpg',
-                  caption: 'VISTUNO KIDS — 4 mundos ilustrados, filtro em 3 níveis e saída com PIN.',
-                })
-              }
-              className="group relative block w-full overflow-hidden rounded-[20px] border border-white/10 bg-surface cursor-zoom-in"
-            >
-              <img
-                src="/screenshots/kids-promo.jpg"
-                alt="VISTUNO KIDS"
-                className="w-full aspect-[21/9] object-cover transition duration-700 ease-out group-hover:scale-[1.025]"
-              />
-            </button>
+          {/* Especificações do reprodutor */}
+          <div>
+            <div className="v-reveal max-w-xl">
+              <h2
+                className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
+                style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.6rem)' }}
+              >
+                Recursos do aplicativo
+              </h2>
+            </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
-              <div className="md:col-span-5 flex items-center gap-3">
-                <img
-                  src="/brand/vistuno-kids-logo.png"
-                  alt="VISTUNO KIDS"
-                  className="h-8 w-auto object-contain"
-                />
-              </div>
-              <p className="text-sm leading-relaxed text-muted md:col-span-7">
-                Espaço infantil separado com 4 cenários ilustrados, filtro em 3 níveis, Sessão Bíblica,
-                memória 100% isolada dos perfis adultos e saída bloqueada por PIN de 4 dígitos.
-              </p>
+            <div className="mt-12 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+              {CAPABILITIES.map((cap, idx) => (
+                <div
+                  key={cap.num}
+                  className="v-reveal v-spec-row grid grid-cols-1 gap-3 py-7 md:grid-cols-12 md:items-baseline md:gap-8"
+                  style={{ transitionDelay: `${idx * 65}ms` }}
+                >
+                  <span className="font-mono text-xs text-muted md:col-span-1">{cap.num}</span>
+                  <h3 className="v-spec-title font-display text-lg font-semibold tracking-[-0.02em] text-ink/95 md:col-span-5">
+                    {cap.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted md:col-span-6">{cap.body}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* ================================================================ */}
-        {/* 5. MINIMAL ACCESS COMPARISON + DOWNLOADER + QUIET CONTACT        */}
+        {/* 4. ACCESS MODES + LEGAL DOCUMENTATION & USER CENTER DIRECTORY    */}
         {/* ================================================================ */}
-        <section id="modos" className="border-t border-white/[0.06]">
-          <div className="mx-auto max-w-5xl px-5 py-24 md:py-28 space-y-14">
+        <section id="modos" className="v-hairline-glow border-t border-white/[0.06]">
+          <div className="mx-auto max-w-5xl px-5 py-24 space-y-16">
             <div className="v-reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div className="max-w-lg space-y-2">
                 <h2
                   className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
-                  style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.5rem)' }}
+                  style={{ fontSize: 'clamp(1.65rem, 3.2vw, 2.3rem)' }}
                 >
-                  {t.modes.title}
+                  Modos de uso (fase v1.0 gratuita)
                 </h2>
-                <p className="text-sm text-muted">{t.modes.freeNotice}</p>
+                <p className="text-sm text-muted">
+                  O uso do reprodutor não exige conta. Criar uma conta gratuita na Central do Usuário
+                  habilita proteção 2FA e sincronização de limites.
+                </p>
               </div>
 
               {config.downloader_code && (
@@ -339,80 +352,85 @@ export function LandingClient({ config }: LandingClientProps) {
                   onClick={handleCopyDownloader}
                   className="inline-flex items-center gap-3 self-start rounded-full border border-white/10 bg-surface px-4 py-2 text-xs text-muted hover:border-white/25 hover:text-ink transition cursor-pointer"
                 >
-                  <span>Downloader</span>
+                  <span>Código Downloader</span>
                   <span className="font-mono font-semibold text-ink">{config.downloader_code}</span>
                   {copiedCode ? <Check className="h-3.5 w-3.5 text-accent" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
               )}
             </div>
 
-            {/* Clean Architectural Table — Zero Heavy Card Walls */}
             <div className="v-reveal overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-white/10 text-xs font-mono text-muted">
-                    <th className="py-3.5 pr-4 font-normal">Recurso</th>
-                    <th className="py-3.5 px-4 font-normal">Sem conta</th>
-                    <th className="py-3.5 px-4 font-semibold text-accent">Conta grátis ({config.trial_days} dias)</th>
-                    <th className="py-3.5 pl-4 font-normal">Pós-{config.trial_days} dias</th>
+                    <th className="py-3 pr-4 font-normal">Item</th>
+                    <th className="py-3 px-4 font-normal">Sem conta</th>
+                    <th className="py-3 px-4 font-medium text-accent">Conta grátis ({config.trial_days} dias)</th>
+                    <th className="py-3 pl-4 font-normal">Após {config.trial_days} dias</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06] text-xs sm:text-sm">
                   {[
-                    ['Anúncios', 'Zero', 'Zero', 'Zero'],
-                    ['Listas M3U / Xtream', '1 lista', 'Ilimitadas', '1 lista'],
-                    ['Player Cinema + Buffer', 'Completo', 'Completo', 'Completo'],
-                    ['Perfis isolados', '1 perfil', 'Até 3 perfis', '1 perfil'],
+                    ['Anúncios', 'Nenhum', 'Nenhum', 'Nenhum'],
+                    ['Playlists M3U / Xtream', '1 lista', 'Ilimitadas', '1 lista'],
+                    ['Player interno + Buffer', 'Completo', 'Completo', 'Completo'],
+                    ['Perfis locais isolados', '1 perfil', 'Até 3 perfis', '1 perfil'],
                     ['TV ao Vivo + EPG 24h', 'Sim', 'Sim + Multi-Tela', 'Sim'],
-                    ['VISTUNO KIDS', 'Com conta grátis', 'Completo (4 mundos + PIN)', 'Básico (1 mundo)'],
-                    ['Remapeamento & 2FA', 'D-Pad padrão', 'Completo + 2FA', 'D-Pad padrão'],
+                    ['Espaço Infantil (PIN)', 'Com conta', 'Completo (4 cenários)', 'Básico (1 cenário)'],
                   ].map(([feat, guest, trial, limited]) => (
                     <tr key={feat} className="transition hover:bg-white/[0.02]">
-                      <td className="py-4 pr-4 font-medium text-ink">{feat}</td>
-                      <td className="py-4 px-4 text-muted">{guest}</td>
-                      <td className="py-4 px-4 font-medium text-ink">{trial}</td>
-                      <td className="py-4 pl-4 text-muted">{limited}</td>
+                      <td className="py-3.5 pr-4 font-medium text-ink">{feat}</td>
+                      <td className="py-3.5 px-4 text-muted">{guest}</td>
+                      <td className="py-3.5 px-4 text-ink">{trial}</td>
+                      <td className="py-3.5 pl-4 text-muted">{limited}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            {/* Clean Closing CTA Strip */}
-            <div className="v-reveal flex flex-col items-start justify-between gap-6 border-t border-white/[0.07] pt-12 md:flex-row md:items-center">
-              <div className="space-y-1">
-                <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink">
-                  Pronto para conectar sua própria lista?
-                </h3>
-                <p className="text-sm text-muted">
-                  Abra direto no navegador ou entre em contato para suporte, APK e DMCA.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={config.web_app_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-xs font-bold text-accent-ink transition hover:brightness-105"
+            {/* Direct Utility Directory: Legal, Downloads, User Center */}
+            <div className="v-reveal grid grid-cols-1 gap-3 border-t border-white/[0.07] pt-12 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { href: '/download', title: 'Downloads & APK', desc: 'Web App, Android TV, SHA-256 e histórico.' },
+                { href: '/conta', title: 'Central do Usuário', desc: 'Situação cadastral, 2FA, senha e dispositivos.' },
+                { href: '/termos', title: 'Termos de Uso', desc: 'Regras de uso do reprodutor e DMCA.' },
+                { href: '/privacidade', title: 'Privacidade', desc: 'LGPD, GDPR, Data Safety e exclusão de dados.' },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="v-row-lift group rounded-xl border border-white/[0.08] bg-surface/60 p-4 flex flex-col justify-between gap-3"
                 >
-                  <span>{t.modes.ctaWeb}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setShowContact((v) => !v)}
-                  className="rounded-full border border-white/12 px-5 py-2.5 text-xs font-medium text-ink transition hover:border-white/25 hover:bg-surface cursor-pointer"
-                >
-                  {showContact ? 'Ocultar contato' : 'Suporte / Lista APK / DMCA'}
-                </button>
-              </div>
+                  <div>
+                    <div className="flex items-center justify-between text-sm font-display font-semibold text-ink">
+                      <span>{item.title}</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent" />
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{item.desc}</p>
+                  </div>
+                </Link>
+              ))}
             </div>
 
-            {/* Optional Expandable Minimal Contact Form (Hidden Until Clicked!) */}
+            {/* Quiet Support / DMCA Toggle */}
+            <div className="v-reveal flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] pt-8 sm:flex-row sm:items-center">
+              <p className="text-xs text-muted">
+                Dúvidas técnicas, solicitação LGPD ou notificação de direitos autorais (DMCA)?
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowContact((v) => !v)}
+                className="rounded-full border border-white/12 px-4 py-2 text-xs font-medium text-ink transition hover:border-white/25 hover:bg-surface cursor-pointer"
+              >
+                {showContact ? 'Fechar formulário' : 'Abrir contato / DMCA'}
+              </button>
+            </div>
+
             {showContact && (
               <form
                 onSubmit={handleContactSubmit}
-                className="v-screen-swap max-w-xl space-y-4 border-t border-white/[0.06] pt-8"
+                className="v-screen-swap max-w-xl space-y-4 border-t border-white/[0.06] pt-6"
               >
                 <input
                   type="text"
@@ -445,12 +463,12 @@ export function LandingClient({ config }: LandingClientProps) {
                 <select
                   value={formCategory}
                   onChange={(e) =>
-                    setFormCategory(e.target.value as 'waitlist' | 'support' | 'dmca' | 'partnership')
+                    setFormCategory(e.target.value as 'support' | 'waitlist' | 'dmca' | 'partnership')
                   }
                   className="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
                 >
-                  <option value="waitlist">{t.contact.categories.waitlist}</option>
                   <option value="support">{t.contact.categories.support}</option>
+                  <option value="waitlist">{t.contact.categories.waitlist}</option>
                   <option value="dmca">{t.contact.categories.dmca}</option>
                   <option value="partnership">{t.contact.categories.partnership}</option>
                 </select>

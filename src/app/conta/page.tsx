@@ -3,15 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
-import {
-  CheckCircle2,
-  KeyRound,
-  LogOut,
-  ShieldAlert,
-  ShieldCheck,
-  Smartphone,
-  Trash2,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, KeyRound, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { createVistunoBrowserClient, isAdminUser } from '@/lib/supabase/client';
 import type { DeviceRecord, UserAccount } from '@/lib/types';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -22,6 +14,13 @@ interface TotpEnrollment {
   qrCode: string;
   secret: string;
 }
+
+const STATUS_LABELS: Record<string, string> = {
+  trial: 'Avaliação gratuita (5 dias)',
+  active: 'Conta ativa',
+  limited: 'Gratuito limitado',
+  suspended: 'Suspensa',
+};
 
 export default function AccountPage() {
   const [supabase] = useState(() => createVistunoBrowserClient());
@@ -64,7 +63,6 @@ export default function AccountPage() {
         return;
       }
 
-      // Check MFA assurance level
       const [aalRes, factorsRes] = await Promise.all([
         supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
         supabase.auth.mfa.listFactors(),
@@ -78,7 +76,6 @@ export default function AccountPage() {
       setMfaFactorId(verifiedTotp?.id ?? null);
       setNeedsMfaChallenge(Boolean(verifiedTotp && currentAal !== 'aal2' && nextAal === 'aal2'));
 
-      // Load or auto-create user_accounts row (5-day trial default)
       const { data: existingAccount } = await supabase
         .from('user_accounts')
         .select('*')
@@ -122,7 +119,7 @@ export default function AccountPage() {
     setFeedback(null);
 
     if (mode === 'signup' && !acceptedTerms) {
-      setFeedback({ ok: false, text: 'Você precisa aceitar os Termos de Uso e a Política de Privacidade.' });
+      setFeedback({ ok: false, text: 'Marque o aceite dos Termos de Uso e Política de Privacidade.' });
       return;
     }
 
@@ -160,8 +157,9 @@ export default function AccountPage() {
         } else {
           setFeedback({
             ok: true,
-            text: 'Conta criada! Verifique seu e-mail para confirmar o cadastro e depois faça login.',
+            text: 'Conta criada. Confirme o link enviado no seu e-mail e faça login.',
           });
+          setMode('signin');
         }
       }
     } finally {
@@ -230,13 +228,13 @@ export default function AccountPage() {
       code: totpCode.trim(),
     });
     if (verify.error) {
-      setFeedback({ ok: false, text: 'Código incorreto. Confira o app autenticador.' });
+      setFeedback({ ok: false, text: 'Código incorreto. Confira seu app autenticador.' });
       return;
     }
     setEnrollData(null);
     setTotpCode('');
     await loadAccountState();
-    setFeedback({ ok: true, text: '2FA (Autenticação em dois fatores) ativado com sucesso!' });
+    setFeedback({ ok: true, text: 'Autenticação em dois fatores (2FA) ativada.' });
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -249,7 +247,7 @@ export default function AccountPage() {
     if (mfaFactorId && aalLevel !== 'aal2') {
       setFeedback({
         ok: false,
-        text: 'Para alterar sua senha, confirme primeiro o código 2FA do seu autenticador.',
+        text: 'Confirme primeiro o código 2FA do seu autenticador para trocar a senha.',
       });
       setNeedsMfaChallenge(true);
       return;
@@ -260,12 +258,11 @@ export default function AccountPage() {
       if (error) {
         setFeedback({ ok: false, text: error.message });
       } else {
-        // Revoke all other active sessions/refresh tokens immediately after password change
         await supabase.auth.signOut({ scope: 'others' });
         setNewPassword('');
         setFeedback({
           ok: true,
-          text: 'Senha alterada com segurança! Todas as outras sessões foram desconectadas.',
+          text: 'Senha atualizada. Todas as outras sessões foram encerradas por segurança.',
         });
       }
     } finally {
@@ -291,147 +288,182 @@ export default function AccountPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <SiteHeader compact />
+      <SiteHeader />
 
-      <main className="flex-1 mx-auto w-full max-w-4xl px-5 py-12">
-        {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-surface p-10 text-center text-sm text-muted">
-            Carregando sessão segura...
-          </div>
-        ) : !user ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-surface p-7 space-y-6">
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs uppercase tracking-widest text-accent">Conta VISTUNO</p>
-              <h1 className="font-display text-2xl font-extrabold text-ink">
-                {mode === 'signin' ? 'Entrar na sua conta' : 'Criar conta gratuita (5 dias)'}
-              </h1>
-              <p className="text-xs text-muted">
-                Sua conta gerencia licença, dispositivos vinculados e segurança em dois fatores (2FA).
-              </p>
-            </div>
+      <main className="flex-1 mx-auto w-full max-w-5xl px-5 pt-16 pb-24">
+        <div className="space-y-4 border-b border-white/[0.08] pb-10">
+          <Link
+            href="/"
+            className="v-link-underline inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Início</span>
+          </Link>
 
-            <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-ground p-1 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setFeedback(null);
-                }}
-                className={`rounded-lg py-2 cursor-pointer ${
-                  mode === 'signin' ? 'bg-elevated text-ink' : 'text-muted'
-                }`}
-              >
-                Entrar
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setFeedback(null);
-                }}
-                className={`rounded-lg py-2 cursor-pointer ${
-                  mode === 'signup' ? 'bg-elevated text-ink' : 'text-muted'
-                }`}
-              >
-                Criar Conta
-              </button>
-            </div>
+          <h1
+            className="font-display font-bold tracking-[-0.04em] text-ink leading-[1.05]"
+            style={{ fontSize: 'clamp(2rem, 4.4vw, 3.4rem)' }}
+          >
+            <span className="block overflow-hidden">
+              <span className="v-hero-line block">Central do Usuário</span>
+            </span>
+          </h1>
+          <p className="v-hero-fade max-w-xl text-sm text-muted">
+            Consulte sua situação cadastral, gerencie dispositivos vinculados, proteja sua conta com
+            2FA ou solicite a exclusão definitiva dos seus dados.
+          </p>
+        </div>
 
-            <form onSubmit={handleAuthSubmit} className="space-y-4">
-              {mode === 'signup' && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-ink">Usuário (opcional)</label>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="meu_usuario"
-                    className="w-full rounded-xl border border-white/10 bg-ground px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
+        <div className="mt-12">
+          {loading ? (
+            <p className="py-12 font-mono text-xs text-muted">Verificando sessão...</p>
+          ) : !user ? (
+            <div className="v-stage-enter grid grid-cols-1 gap-12 lg:grid-cols-12">
+              {/* Left info column */}
+              <div className="lg:col-span-5 space-y-4 text-sm leading-relaxed text-muted">
+                <h2 className="font-display text-lg font-semibold text-ink">
+                  Conta opcional, controle total
+                </h2>
+                <p>
+                  Você pode utilizar o reprodutor VISTUNO sem criar conta. Ao criar uma conta
+                  gratuita, você acompanha aqui sua situação cadastral, ativa verificação em dois
+                  fatores (2FA) e controla em quais TVs sua conta está conectada.
+                </p>
+                <p className="text-xs">
+                  Suas playlists M3U e credenciais Xtream Codes nunca são enviadas para nossos
+                  servidores — permanecem apenas no seu aparelho.
+                </p>
+                <div className="pt-3 border-t border-white/[0.06] space-y-2 text-xs">
+                  <Link href="/excluir-conta" className="v-link-underline inline-flex items-center gap-1 text-muted hover:text-ink">
+                    <span>Precisa excluir uma conta existente?</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
-              )}
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-ink">E-mail</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="voce@email.com"
-                  className="w-full rounded-xl border border-white/10 bg-ground px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
-                />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-ink">Senha</label>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mínimo 8 caracteres"
-                  className="w-full rounded-xl border border-white/10 bg-ground px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
-                />
-              </div>
-
-              {mode === 'signup' && (
-                <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="mt-0.5 accent-accent"
-                  />
-                  <span>
-                    Li e concordo com os{' '}
-                    <Link href="/termos" className="text-accent underline">
-                      Termos de Uso
-                    </Link>{' '}
-                    e a{' '}
-                    <Link href="/privacidade" className="text-accent underline">
-                      Política de Privacidade
-                    </Link>
-                    , ciente de que o VISTUNO é apenas um reprodutor sem listas inclusas.
-                  </span>
-                </label>
-              )}
-
-              {feedback && (
-                <div
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                    feedback.ok
-                      ? 'border-accent/35 bg-accent/10 text-accent'
-                      : 'border-danger/40 bg-danger/10 text-rose-300'
-                  }`}
-                >
-                  {feedback.text}
+              {/* Right clean auth form */}
+              <div className="lg:col-span-7 max-w-md w-full space-y-6">
+                <div className="flex items-center gap-6 border-b border-white/[0.08]">
+                  {(
+                    [
+                      { id: 'signin', label: 'Entrar' },
+                      { id: 'signup', label: 'Criar conta gratuita' },
+                    ] as const
+                  ).map((item) => {
+                    const active = mode === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setMode(item.id);
+                          setFeedback(null);
+                        }}
+                        className={`relative pb-3 text-sm font-medium transition cursor-pointer ${
+                          active ? 'text-ink' : 'text-muted hover:text-ink'
+                        }`}
+                      >
+                        {item.label}
+                        <span
+                          className={`absolute left-0 right-0 bottom-0 h-[1.5px] bg-accent transition-transform duration-300 origin-left ${
+                            active ? 'scale-x-100' : 'scale-x-0'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
 
-              <button
-                type="submit"
-                disabled={authBusy}
-                className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-accent-ink hover:brightness-105 disabled:opacity-50 cursor-pointer"
-              >
-                {authBusy ? 'Processando...' : mode === 'signin' ? 'Entrar' : 'Criar Conta Grátis'}
-              </button>
-            </form>
-          </div>
-        ) : needsMfaChallenge ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-accent/30 bg-surface p-7 space-y-5">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <h1 className="font-display text-lg font-bold text-ink">Confirmação em Dois Fatores (2FA)</h1>
-                <p className="text-xs text-muted">Digite o código de 6 dígitos do seu app autenticador.</p>
+                <form onSubmit={handleAuthSubmit} className="space-y-4">
+                  {mode === 'signup' && (
+                    <div>
+                      <label className="mb-1.5 block text-xs text-muted">Nome de usuário (opcional)</label>
+                      <input
+                        type="text"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="meu_usuario"
+                        className="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="mb-1.5 block text-xs text-muted">E-mail</label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="voce@email.com"
+                      className="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs text-muted">Senha</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Mínimo 8 caracteres"
+                      className="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                    />
+                  </div>
+
+                  {mode === 'signup' && (
+                    <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer pt-1">
+                      <input
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => setAcceptedTerms(e.target.checked)}
+                        className="mt-0.5 accent-accent shrink-0"
+                      />
+                      <span className="leading-relaxed">
+                        Aceito os{' '}
+                        <Link href="/termos" className="text-ink underline underline-offset-2 hover:text-accent">
+                          Termos de Uso
+                        </Link>{' '}
+                        e a{' '}
+                        <Link href="/privacidade" className="text-ink underline underline-offset-2 hover:text-accent">
+                          Política de Privacidade
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                  )}
+
+                  {feedback && (
+                    <p className={`text-xs ${feedback.ok ? 'text-accent' : 'text-rose-300'}`}>
+                      {feedback.text}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={authBusy}
+                    className="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-ink transition hover:brightness-105 disabled:opacity-50 cursor-pointer"
+                  >
+                    {authBusy ? 'Processando...' : mode === 'signin' ? 'Entrar' : 'Criar conta gratuita'}
+                  </button>
+                </form>
               </div>
             </div>
-
-            <form onSubmit={handleVerifyMfaChallenge} className="space-y-4">
+          ) : needsMfaChallenge ? (
+            <form
+              onSubmit={handleVerifyMfaChallenge}
+              className="v-screen-swap max-w-sm space-y-5"
+            >
+              <div className="space-y-1">
+                <h2 className="font-display text-xl font-semibold text-ink">
+                  Confirmação em dois fatores (2FA)
+                </h2>
+                <p className="text-xs text-muted">
+                  Informe o código de 6 dígitos exibido no seu aplicativo autenticador.
+                </p>
+              </div>
               <input
                 type="text"
                 inputMode="numeric"
@@ -440,215 +472,248 @@ export default function AccountPage() {
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="000000"
-                className="w-full rounded-xl border border-white/15 bg-ground px-4 py-3 text-center font-mono text-2xl tracking-[0.4em] text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-surface px-4 py-3 text-center font-mono text-2xl tracking-[0.4em] text-ink focus:border-accent focus:outline-none"
               />
-              {feedback && (
-                <p className="text-xs text-rose-300">{feedback.text}</p>
-              )}
+              {feedback && <p className="text-xs text-rose-300">{feedback.text}</p>}
               <button
                 type="submit"
                 disabled={authBusy}
-                className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-accent-ink cursor-pointer"
+                className="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-ink cursor-pointer"
               >
-                Verificar Código
+                Verificar código
               </button>
             </form>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface p-6">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-accent">Conta Autenticada</p>
-                <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">{user.email}</h1>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-md bg-accent/15 px-2.5 py-0.5 font-mono font-semibold text-accent">
-                    Status: {account?.account_status || 'trial'}
-                  </span>
-                  {account?.account_status === 'trial' && (
-                    <span className="rounded-md border border-white/10 bg-ground px-2.5 py-0.5 text-muted">
-                      {trialDaysLeft} dia(s) restantes no teste completo
+          ) : (
+            <div className="v-stage-enter space-y-14">
+              {/* Situação Cadastral Summary Strip */}
+              <section className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="inline-flex items-center gap-2 font-mono text-xs text-accent">
+                      <span className="v-status-pulse h-2 w-2 rounded-full bg-accent" />
+                      <span>{STATUS_LABELS[account?.account_status || 'trial'] || 'Conta ativa'}</span>
                     </span>
-                  )}
-                  <span className="rounded-md border border-white/10 bg-ground px-2.5 py-0.5 text-muted">
-                    Limite: {account?.max_devices ?? 5} telas
-                  </span>
-                </div>
-              </div>
+                    <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink">
+                      {user.email}
+                    </h2>
+                  </div>
 
-              <div className="flex items-center gap-2">
-                {isAdminUser(user) && (
-                  <Link
-                    href="/admin"
-                    className="rounded-xl bg-accent px-4 py-2 text-xs font-bold text-accent-ink"
-                  >
-                    Abrir Painel Admin
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-ground px-3.5 py-2 text-xs font-semibold text-ink hover:bg-elevated cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sair
-                </button>
-                <Link
-                  href="/excluir-conta"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-danger/20"
-                >
-                  Excluir Conta
-                </Link>
-              </div>
-            </div>
-
-            {feedback && (
-              <div
-                className={`rounded-xl border px-4 py-3 text-xs font-medium ${
-                  feedback.ok
-                    ? 'border-accent/35 bg-accent/10 text-accent'
-                    : 'border-danger/40 bg-danger/10 text-rose-300'
-                }`}
-              >
-                {feedback.text}
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {/* 2FA Security Card */}
-              <section className="rounded-2xl border border-white/10 bg-surface p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-accent" />
-                    Autenticação em Dois Fatores (2FA)
-                  </h2>
-                  {mfaFactorId ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Ativo
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                      <ShieldAlert className="h-3 w-3" />
-                      Recomendado
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {isAdminUser(user) && (
+                      <Link
+                        href="/admin"
+                        className="rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-ink transition hover:brightness-105"
+                      >
+                        Painel Admin
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-4 py-2 text-xs font-medium text-ink transition hover:border-white/25 hover:bg-surface cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5 text-muted" />
+                      <span>Sair</span>
+                    </button>
+                  </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-muted">
-                  Proteja sua conta com código TOTP (Google Authenticator, Authy ou 1Password). Com o 2FA ativo,
-                  alterações de senha exigem confirmação do segundo fator.
-                </p>
+                <div className="grid grid-cols-2 gap-4 border-y border-white/[0.08] py-6 sm:grid-cols-4">
+                  <div>
+                    <p className="font-mono text-[11px] text-muted">Situação cadastral</p>
+                    <p className="mt-1 font-display text-sm font-semibold text-ink">
+                      {STATUS_LABELS[account?.account_status || 'trial'] || account?.account_status}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-[11px] text-muted">Avaliação / Validade</p>
+                    <p className="mt-1 font-display text-sm font-semibold text-ink">
+                      {account?.account_status === 'active'
+                        ? 'Liberada'
+                        : account?.account_status === 'trial'
+                          ? `${trialDaysLeft} dia(s) restante(s)`
+                          : 'Modo limitado'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-[11px] text-muted">Dispositivos</p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-ink">
+                      {devices.length} / {account?.max_devices ?? 5}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-[11px] text-muted">Segurança 2FA</p>
+                    <p className={`mt-1 font-display text-sm font-semibold ${mfaFactorId ? 'text-accent' : 'text-ink'}`}>
+                      {mfaFactorId ? 'Ativada (TOTP)' : 'Não configurada'}
+                    </p>
+                  </div>
+                </div>
 
-                {!mfaFactorId && !enrollData && (
-                  <button
-                    type="button"
-                    onClick={handleStartEnroll2FA}
-                    className="rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-accent-ink hover:brightness-105 cursor-pointer"
-                  >
-                    Ativar 2FA (TOTP) agora
-                  </button>
+                {feedback && (
+                  <p className={`text-xs ${feedback.ok ? 'text-accent' : 'text-rose-300'}`}>
+                    {feedback.text}
+                  </p>
                 )}
+              </section>
 
-                {enrollData && (
-                  <form onSubmit={handleConfirmEnroll2FA} className="space-y-3 rounded-xl border border-white/10 bg-ground p-4">
-                    <p className="text-xs font-semibold text-ink">
-                      1. Escaneie o QR Code no seu app autenticador:
+              {/* Architectural Settings Rows */}
+              <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+                {/* Row 1: 2FA */}
+                <section className="grid grid-cols-1 gap-5 py-8 md:grid-cols-12 md:items-start">
+                  <div className="md:col-span-5 space-y-1">
+                    <h3 className="font-display text-base font-semibold text-ink flex items-center gap-2">
+                      <ShieldCheck className="h-4 w-4 text-accent" />
+                      <span>Autenticação em dois fatores (2FA)</span>
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Exige código TOTP (Google Authenticator / Authy) ao entrar e antes de alterar
+                      a senha.
                     </p>
-                    <div className="flex justify-center rounded-xl bg-white p-3">
-                      <img src={enrollData.qrCode} alt="QR Code 2FA" className="h-40 w-40" />
-                    </div>
-                    <p className="font-mono text-[11px] text-muted break-all">
-                      Chave manual: <span className="text-ink">{enrollData.secret}</span>
+                  </div>
+
+                  <div className="md:col-span-7 space-y-4">
+                    {mfaFactorId ? (
+                      <p className="font-mono text-xs text-accent">
+                        ✓ Proteção 2FA ativa nesta conta.
+                      </p>
+                    ) : !enrollData ? (
+                      <button
+                        type="button"
+                        onClick={handleStartEnroll2FA}
+                        className="rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-ground transition hover:bg-accent hover:text-accent-ink cursor-pointer"
+                      >
+                        Ativar 2FA (TOTP)
+                      </button>
+                    ) : (
+                      <form onSubmit={handleConfirmEnroll2FA} className="max-w-xs space-y-3">
+                        <p className="text-xs text-muted">1. Escaneie o QR Code no app autenticador:</p>
+                        <div className="inline-block rounded-xl bg-white p-3">
+                          <img src={enrollData.qrCode} alt="QR Code 2FA" className="h-36 w-36" />
+                        </div>
+                        <p className="font-mono text-[11px] text-muted break-all">
+                          Chave: <span className="text-ink">{enrollData.secret}</span>
+                        </p>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          required
+                          value={totpCode}
+                          onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                          placeholder="Código de 6 dígitos"
+                          className="w-full rounded-xl border border-white/10 bg-surface px-3.5 py-2.5 font-mono text-sm tracking-widest text-ink focus:border-accent focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className="rounded-full bg-accent px-5 py-2 text-xs font-bold text-accent-ink cursor-pointer"
+                        >
+                          Confirmar e ativar
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </section>
+
+                {/* Row 2: Password */}
+                <section className="grid grid-cols-1 gap-5 py-8 md:grid-cols-12 md:items-start">
+                  <div className="md:col-span-5 space-y-1">
+                    <h3 className="font-display text-base font-semibold text-ink flex items-center gap-2">
+                      <KeyRound className="h-4 w-4 text-accent" />
+                      <span>Alterar senha</span>
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Ao alterar a senha, todas as demais sessões em outros aparelhos são desconectadas
+                      imediatamente.
                     </p>
+                  </div>
+
+                  <form
+                    onSubmit={handleChangePassword}
+                    className="md:col-span-7 flex flex-col gap-3 sm:flex-row sm:items-center"
+                  >
                     <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={6}
+                      type="password"
+                      minLength={8}
                       required
-                      value={totpCode}
-                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
-                      placeholder="Digite os 6 dígitos"
-                      className="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-center font-mono text-base tracking-widest text-ink"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Nova senha (mín. 8 caracteres)"
+                      className="flex-1 rounded-xl border border-white/10 bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="w-full rounded-lg bg-accent py-2 text-xs font-bold text-accent-ink cursor-pointer"
+                      disabled={pwdBusy}
+                      className="rounded-full border border-white/15 px-5 py-2.5 text-xs font-semibold text-ink transition hover:border-white/30 hover:bg-surface disabled:opacity-50 cursor-pointer shrink-0"
                     >
-                      Confirmar e Ativar 2FA
+                      {pwdBusy ? 'Atualizando...' : 'Atualizar senha'}
                     </button>
                   </form>
-                )}
-              </section>
+                </section>
 
-              {/* Password Change Card */}
-              <section className="rounded-2xl border border-white/10 bg-surface p-6 space-y-4">
-                <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                  <KeyRound className="h-4 w-4 text-accent" />
-                  Alterar Senha
-                </h2>
-                <p className="text-xs leading-relaxed text-muted">
-                  Use uma senha única de pelo menos 8 caracteres. Quando o 2FA está habilitado, a troca exige sessão
-                  verificada em dois fatores (AAL2).
-                </p>
-                <form onSubmit={handleChangePassword} className="space-y-3">
-                  <input
-                    type="password"
-                    minLength={8}
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Nova senha (mín. 8 caracteres)"
-                    className="w-full rounded-xl border border-white/10 bg-ground px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={pwdBusy}
-                    className="rounded-xl border border-white/15 bg-elevated px-4 py-2.5 text-xs font-bold text-ink hover:bg-white/15 disabled:opacity-50 cursor-pointer"
-                  >
-                    {pwdBusy ? 'Atualizando...' : 'Atualizar Senha'}
-                  </button>
-                </form>
-              </section>
-            </div>
+                {/* Row 3: Devices */}
+                <section className="grid grid-cols-1 gap-5 py-8 md:grid-cols-12 md:items-start">
+                  <div className="md:col-span-5 space-y-1">
+                    <h3 className="font-display text-base font-semibold text-ink">
+                      Dispositivos vinculados ({devices.length}/{account?.max_devices ?? 5})
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Aparelhos em que sua conta VISTUNO realizou login recentemente.
+                    </p>
+                  </div>
 
-            {/* Linked Devices */}
-            <section className="rounded-2xl border border-white/10 bg-surface p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                  <Smartphone className="h-4 w-4 text-accent" />
-                  Dispositivos Vinculados ({devices.length}/{account?.max_devices ?? 5})
-                </h2>
-              </div>
-              {devices.length === 0 ? (
-                <p className="text-xs text-muted">
-                  Nenhum dispositivo TV/App vinculado ainda. Quando o login de conta for ativado no aplicativo, suas
-                  TVs aparecerão aqui para gerenciamento remoto.
-                </p>
-              ) : (
-                <div className="divide-y divide-white/[0.06]">
-                  {devices.map((dev) => (
-                    <div key={dev.id} className="flex items-center justify-between py-3 text-xs">
-                      <div>
-                        <p className="font-semibold text-ink">{dev.device_name}</p>
-                        <p className="font-mono text-[11px] text-muted">
-                          {dev.platform} • último acesso {new Date(dev.last_seen_at).toLocaleDateString('pt-BR')}
-                        </p>
+                  <div className="md:col-span-7">
+                    {devices.length === 0 ? (
+                      <p className="text-xs text-muted">Nenhum dispositivo registrado ainda.</p>
+                    ) : (
+                      <div className="divide-y divide-white/[0.06]">
+                        {devices.map((dev) => (
+                          <div key={dev.id} className="flex items-center justify-between py-3 text-xs">
+                            <div>
+                              <p className="font-medium text-ink">{dev.device_name}</p>
+                              <p className="font-mono text-[11px] text-muted">
+                                {dev.platform} · {new Date(dev.last_seen_at).toLocaleDateString('pt-BR')}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRevokeDevice(dev.id)}
+                              className="inline-flex items-center gap-1 text-xs text-rose-300 hover:text-rose-200 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Desvincular</span>
+                            </button>
+                          </div>
+                        ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRevokeDevice(dev.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 hover:bg-danger/20 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Desvincular
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
-        )}
+                    )}
+                  </div>
+                </section>
+
+                {/* Row 4: Account Deletion */}
+                <section className="grid grid-cols-1 gap-5 py-8 md:grid-cols-12 md:items-center">
+                  <div className="md:col-span-8 space-y-1">
+                    <h3 className="font-display text-base font-semibold text-ink">
+                      Exclusão definitiva de conta e dados
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Encerra todas as sessões, remove dispositivos vinculados e protocola a exclusão
+                      total conforme LGPD, GDPR e diretrizes da Google Play.
+                    </p>
+                  </div>
+                  <div className="md:col-span-4 md:text-right">
+                    <Link
+                      href="/excluir-conta"
+                      className="inline-flex items-center gap-2 rounded-full border border-danger/35 px-5 py-2.5 text-xs font-semibold text-rose-300 transition hover:bg-danger/15"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Solicitar exclusão</span>
+                    </Link>
+                  </div>
+                </section>
+              </div>
+            </div>
+          )}
+        </div>
       </main>
 
       <SiteFooter />

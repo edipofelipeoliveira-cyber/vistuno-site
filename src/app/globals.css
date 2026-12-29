@@ -240,6 +240,69 @@ body {
   transform-origin: left center;
 }
 
+/* 8. Subtle Status Pulse & Architectural Hover Lift */
+@keyframes vPulseDot {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+.v-status-pulse {
+  animation: vPulseDot 2.8s ease-in-out infinite;
+}
+
+.v-row-lift {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.v-row-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+@keyframes vHairlineTravel {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.v-hairline-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.v-hairline-glow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(20, 227, 194, 0.55), transparent);
+  animation: vHairlineTravel 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-status-pulse,
+  .v-hairline-glow::after {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v-hero-line,
   .v-hero-line-delay,
