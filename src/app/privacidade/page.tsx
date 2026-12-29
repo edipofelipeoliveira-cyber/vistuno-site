@@ -90,10 +90,54 @@ export default async function PrivacyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-display text-lg font-bold text-ink">6. Seus Direitos (LGPD / GDPR)</h2>
+            <h2 className="font-display text-lg font-bold text-ink">6. Tabela de Segurança de Dados (Google Play Data Safety)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-surface">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-white/10 bg-elevated/60 text-ink">
+                  <tr>
+                    <th className="px-3.5 py-2.5">Categoria</th>
+                    <th className="px-3.5 py-2.5">Sem Conta</th>
+                    <th className="px-3.5 py-2.5">Com Conta</th>
+                    <th className="px-3.5 py-2.5">Compartilhado?</th>
+                    <th className="px-3.5 py-2.5">Criptografado</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06] text-muted">
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-medium text-ink">E-mail / ID / 2FA</td>
+                    <td className="px-3.5 py-2.5">Não</td>
+                    <td className="px-3.5 py-2.5">Sim (Gestão de conta)</td>
+                    <td className="px-3.5 py-2.5">Não</td>
+                    <td className="px-3.5 py-2.5">HTTPS / TLS</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-medium text-ink">Listas IPTV / Histórico / Favoritos</td>
+                    <td className="px-3.5 py-2.5">Não (100% local)</td>
+                    <td className="px-3.5 py-2.5">Não (100% local)</td>
+                    <td className="px-3.5 py-2.5">Não</td>
+                    <td className="px-3.5 py-2.5">HTTPS / TLS</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-medium text-ink">Localização / Contatos / Anúncios</td>
+                    <td className="px-3.5 py-2.5">Não</td>
+                    <td className="px-3.5 py-2.5">Não</td>
+                    <td className="px-3.5 py-2.5">Não</td>
+                    <td className="px-3.5 py-2.5">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="font-display text-lg font-bold text-ink">7. Seus Direitos e Exclusão Definitiva (LGPD / GDPR)</h2>
             <p>
-              Você pode solicitar acesso, correção, portabilidade ou exclusão definitiva da sua conta e dados
-              associados a qualquer momento pelo painel{' '}
+              Você pode solicitar acesso, correção ou exclusão definitiva da sua conta e dados associados a qualquer
+              momento pela nossa página oficial de{' '}
+              <Link href="/excluir-conta" className="text-accent underline underline-offset-4">
+                Exclusão de Conta (/excluir-conta)
+              </Link>
+              , pelo painel{' '}
               <Link href="/conta" className="text-accent underline underline-offset-4">
                 Minha Conta
               </Link>{' '}

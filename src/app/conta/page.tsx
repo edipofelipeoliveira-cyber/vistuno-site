@@ -260,8 +260,13 @@ export default function AccountPage() {
       if (error) {
         setFeedback({ ok: false, text: error.message });
       } else {
+        // Revoke all other active sessions/refresh tokens immediately after password change
+        await supabase.auth.signOut({ scope: 'others' });
         setNewPassword('');
-        setFeedback({ ok: true, text: 'Senha alterada com segurança.' });
+        setFeedback({
+          ok: true,
+          text: 'Senha alterada com segurança! Todas as outras sessões foram desconectadas.',
+        });
       }
     } finally {
       setPwdBusy(false);
@@ -487,6 +492,12 @@ export default function AccountPage() {
                   <LogOut className="h-3.5 w-3.5" />
                   Sair
                 </button>
+                <Link
+                  href="/excluir-conta"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-danger/20"
+                >
+                  Excluir Conta
+                </Link>
               </div>
             </div>
 

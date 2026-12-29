@@ -7,7 +7,7 @@ interface SiteFooterProps {
   supportEmail?: string;
 }
 
-export function SiteFooter({ locale = 'pt', supportEmail }: SiteFooterProps) {
+export function SiteFooter({ locale = 'pt-BR', supportEmail }: SiteFooterProps) {
   const t = COPY[locale].footer;
 
   return (
@@ -68,6 +68,11 @@ export function SiteFooter({ locale = 'pt', supportEmail }: SiteFooterProps) {
               <li>
                 <Link href="/privacidade" className="hover:text-ink transition">
                   {t.privacy}
+                </Link>
+              </li>
+              <li>
+                <Link href="/excluir-conta" className="hover:text-ink transition">
+                  {t.deleteAccount}
                 </Link>
               </li>
             </ul>

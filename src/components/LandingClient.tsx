@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -19,8 +19,8 @@ import {
   Tv,
   X,
 } from 'lucide-react';
-import { COPY, type Locale } from '@/lib/i18n';
-import { formatCurrency, type Plan, type Release, type SiteConfig } from '@/lib/types';
+import { COPY, detectBrowserLocale, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n';
+import type { Plan, Release, SiteConfig } from '@/lib/types';
 import { createVistunoBrowserClient } from '@/lib/supabase/client';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -38,9 +38,22 @@ const SUPPORTED_FORMATS = [
   { group: 'Dispositivos', values: 'Android TV • Google TV • Fire TV • TV Box • Web (PC & Smart TV)' },
 ];
 
-export function LandingClient({ config, plans, releases }: LandingClientProps) {
-  const [locale, setLocale] = useState<Locale>('pt');
+export function LandingClient({ config, releases }: LandingClientProps) {
+  const [locale, setLocale] = useState<Locale>('pt-BR');
   const [activeScreenIdx, setActiveScreenIdx] = useState(0);
+
+  useEffect(() => {
+    const detected = detectBrowserLocale();
+    setLocale(detected);
+  }, []);
+
+  useEffect(() => {
+    const meta = SUPPORTED_LOCALES.find((l) => l.code === locale);
+    if (typeof document !== 'undefined' && meta) {
+      document.documentElement.lang = meta.code;
+      document.documentElement.dir = meta.dir;
+    }
+  }, [locale]);
   const [lightboxSrc, setLightboxSrc] = useState<{ src: string; caption: string } | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -436,101 +449,125 @@ export function LandingClient({ config, plans, releases }: LandingClientProps) {
         </section>
 
         {/* ================================================================ */}
-        {/* PLANS & LICENSING (LIVE FROM SUPABASE vistuno.plans)             */}
+        {/* ACCESS MODES MATRIX (ZERO BILLING — GOOGLE PLAY / APPLE READY)   */}
         {/* ================================================================ */}
-        <section id="planos" className="border-y border-white/[0.06] bg-surface/35">
+        <section id="modos" className="border-y border-white/[0.06] bg-surface/35">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <div className="max-w-2xl space-y-2.5">
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
-                {t.plans.eyebrow}
+                {t.modes.eyebrow}
               </p>
               <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
-                {t.plans.title}
+                {t.modes.title}
               </h2>
-              <p className="text-sm leading-relaxed text-muted">
-                {config.commercial_mode ? t.plans.commercialBanner : t.plans.studyBanner}
-              </p>
+              <p className="text-sm leading-relaxed text-muted">{t.modes.subtitle}</p>
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {plans.map((plan) => {
-                const cents = locale === 'pt' ? plan.price_brl_cents : plan.price_usd_cents;
-                const priceLabel = formatCurrency(cents, locale);
-                const intervalSuffix =
-                  plan.billing_interval === 'yearly'
-                    ? t.plans.perYear
-                    : plan.billing_interval === 'lifetime'
-                      ? ` ${t.plans.oneTime}`
-                      : '';
+              {[
+                {
+                  id: 'guest',
+                  badge: 'Sem cadastro',
+                  name: 'Visitante (Sem Conta)',
+                  desc: 'Teste o reprodutor imediatamente, 100% local e sem precisar criar conta.',
+                  highlighted: false,
+                  items: [
+                    'Aceite de Termos & Zero Anúncios',
+                    '1 lista conectada (M3U ou Xtream)',
+                    'Player Cinema completo + Buffer',
+                    '1 perfil local + TV ao Vivo & EPG 24h',
+                    'Navegação D-Pad padrão',
+                  ],
+                  ctaType: 'web' as const,
+                },
+                {
+                  id: 'trial',
+                  badge: `${config.trial_days} dias completos • Grátis`,
+                  name: 'Conta Gratuita (Avaliação)',
+                  desc: 'Todos os recursos liberados gratuitamente por 5 dias — sem cartão de crédito.',
+                  highlighted: true,
+                  items: [
+                    'Playlists ilimitadas + até 3 perfis isolados',
+                    'VISTUNO KIDS completo (4 mundos + PIN + pastas)',
+                    'Multi-Tela simultânea (2 a 4 canais ao vivo)',
+                    'Todos os temas + Editor de Cores Personalizado',
+                    'Remapeamento Multi-TV + Clique e Segure + 2FA',
+                  ],
+                  ctaType: 'account' as const,
+                },
+                {
+                  id: 'limited',
+                  badge: 'Pós-5 dias • Sempre útil',
+                  name: 'Gratuito Limitado',
+                  desc: 'Mesmo após o período de avaliação, o player continua funcional e sem anúncios.',
+                  highlighted: false,
+                  items: [
+                    'Zero anúncios permanentes',
+                    '1 lista conectada + 1 perfil isolado',
+                    'Player interno completo (Qualidade, Áudio, Legendas, Buffer)',
+                    'TV ao Vivo + Guia EPG 24h (sem Multi-Tela)',
+                    'VISTUNO KIDS básico (1 mundo) + 3 temas prontos',
+                  ],
+                  ctaType: 'web' as const,
+                },
+              ].map((tier) => (
+                <div
+                  key={tier.id}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 ${
+                    tier.highlighted
+                      ? 'border-accent/50 bg-elevated/80 shadow-[0_0_0_1px_rgba(20,227,194,0.2)]'
+                      : 'border-white/[0.08] bg-surface'
+                  }`}
+                >
+                  <div>
+                    <span
+                      className={`inline-block rounded-md px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+                        tier.highlighted
+                          ? 'bg-accent/15 text-accent'
+                          : 'border border-white/10 bg-ground text-muted'
+                      }`}
+                    >
+                      {tier.badge}
+                    </span>
+                    <h3 className="mt-3 font-display text-lg font-bold text-ink">{tier.name}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{tier.desc}</p>
 
-                return (
-                  <div
-                    key={plan.id}
-                    className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                      plan.highlighted
-                        ? 'border-accent/50 bg-elevated/80 shadow-[0_0_0_1px_rgba(20,227,194,0.2)]'
-                        : 'border-white/[0.08] bg-surface'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-lg font-bold text-ink">{plan.name}</h3>
-                        <span className="rounded-md border border-white/10 bg-ground px-2 py-0.5 font-mono text-[11px] text-muted">
-                          {plan.max_devices} {t.plans.devicesLabel}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-xs text-muted">{plan.tagline}</p>
-
-                      <div className="mt-6 flex items-baseline gap-1.5">
-                        <span className="font-display text-3xl font-extrabold tracking-tight text-ink">
-                          {priceLabel}
-                        </span>
-                        {intervalSuffix && (
-                          <span className="text-xs font-medium text-muted">{intervalSuffix}</span>
-                        )}
-                      </div>
-
-                      <ul className="mt-6 space-y-2.5 text-xs text-ink/90">
-                        {(Array.isArray(plan.features) ? plan.features : []).map((f) => (
-                          <li key={f} className="flex items-start gap-2">
-                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="mt-8">
-                      {plan.billing_interval === 'free' ? (
-                        <a
-                          href={config.web_app_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-ground px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-white/10"
-                        >
-                          <span>{t.plans.ctaTrial}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      ) : (
-                        <Link
-                          href="/conta"
-                          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-                            plan.highlighted
-                              ? 'bg-accent text-accent-ink hover:brightness-105'
-                              : 'border border-white/12 bg-ground text-ink hover:bg-white/10'
-                          }`}
-                        >
-                          <span>{t.plans.ctaAccount}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      )}
-                    </div>
+                    <ul className="mt-6 space-y-2.5 text-xs text-ink/90">
+                      {tier.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                );
-              })}
+
+                  <div className="mt-8">
+                    {tier.ctaType === 'web' ? (
+                      <a
+                        href={config.web_app_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-ground px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-white/10"
+                      >
+                        <span>{t.modes.ctaWeb}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <Link
+                        href="/conta"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-accent-ink transition hover:brightness-105"
+                      >
+                        <span>{t.modes.ctaAccount}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <p className="mt-6 text-center text-xs text-muted">{t.plans.freeTrialNote}</p>
+            <p className="mt-6 text-center text-xs text-muted">{t.modes.freeNotice}</p>
           </div>
         </section>
 

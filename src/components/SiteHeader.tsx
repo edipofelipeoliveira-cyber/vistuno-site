@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Shield, User } from 'lucide-react';
-import { COPY, type Locale } from '@/lib/i18n';
+import { ArrowUpRight, Globe, Shield, User } from 'lucide-react';
+import { COPY, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n';
 
 interface SiteHeaderProps {
   locale?: Locale;
@@ -13,7 +13,7 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({
-  locale = 'pt',
+  locale = 'pt-BR',
   onChangeLocale,
   webAppUrl = 'https://edipofelipeoliveira-cyber.github.io/vistuno/',
   compact = false,
@@ -48,8 +48,8 @@ export function SiteHeader({
             <a href="/#configurar" className="transition hover:text-ink">
               {t.setup}
             </a>
-            <a href="/#planos" className="transition hover:text-ink">
-              {t.plans}
+            <a href="/#modos" className="transition hover:text-ink">
+              {t.modes}
             </a>
             <Link href="/download" className="transition hover:text-ink">
               {t.download}
@@ -59,26 +59,21 @@ export function SiteHeader({
 
         <div className="flex items-center gap-2">
           {onChangeLocale && (
-            <div
-              className="hidden sm:flex items-center rounded-lg border border-white/10 bg-surface p-0.5 text-[11px] font-semibold"
-              role="group"
-              aria-label="Idioma"
-            >
-              {(['pt', 'en', 'es'] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => onChangeLocale(code)}
-                  className={`rounded-md px-2 py-1 uppercase transition cursor-pointer ${
-                    locale === code
-                      ? 'bg-elevated text-ink'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
+            <label className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-ink">
+              <Globe className="h-3.5 w-3.5 text-accent shrink-0" />
+              <select
+                aria-label="Idioma"
+                value={locale}
+                onChange={(e) => onChangeLocale(e.target.value as Locale)}
+                className="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer"
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code} className="bg-surface text-ink">
+                    {loc.short} — {loc.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
           <Link
