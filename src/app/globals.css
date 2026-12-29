@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ground: #07090f;
-  --color-surface: #0e131d;
-  --color-elevated: #151c2a;
-  --color-ink: #f8fafc;
-  --color-muted: #94a3b8;
+  --color-ground: #08090c;
+  --color-surface: #0e1117;
+  --color-elevated: #151923;
+  --color-ink: #f5f6f8;
+  --color-muted: #8a909e;
   --color-accent: #14e3c2;
   --color-accent-ink: #041311;
   --color-danger: #f43f5e;
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -20,16 +20,241 @@ html {
 }
 
 body {
-  background-color: #07090f;
-  color: #f8fafc;
+  background-color: #08090c;
+  color: #f5f6f8;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* Subtle architectural editorial hairline grid for hero backdrop */
-.vistuno-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* ========================================================================= */
+/* AWWWARDS / HALLMARK KINETIC CSS MOTION (GPU transform & opacity only)     */
+/* ========================================================================= */
+
+/* 1. Top Scroll Progress Hairline (CSS Scroll-Driven Animation) */
+@keyframes scrollProgressScale {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.v-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  background: linear-gradient(90deg, rgba(20, 227, 194, 0.4), #14e3c2);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .v-scroll-progress {
+    animation: scrollProgressScale linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* 2. Hero Masked Line Reveal */
+@keyframes vLineReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(34px);
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes vFadeRise {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vStageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vScreenSwap {
+  0% {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vCinemaGlow {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate3d(-50%, -8px, 0) scale(1.06);
+  }
+}
+
+@keyframes vMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.v-hero-line {
+  animation: vLineReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.v-hero-line-delay {
+  animation: vLineReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.v-hero-fade {
+  animation: vFadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.v-hero-actions {
+  animation: vFadeRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+.v-stage-enter {
+  animation: vStageEnter 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+.v-screen-swap {
+  animation: vScreenSwap 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.v-cinema-glow {
+  animation: vCinemaGlow 10s ease-in-out infinite;
+}
+
+/* 3. Infinite Seamless CSS Marquee */
+.v-marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.v-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vMarquee 34s linear infinite;
+}
+
+.v-marquee-mask:hover .v-marquee-track {
+  animation-play-state: paused;
+}
+
+/* 4. Scroll-triggered section reveals */
+.v-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 5. Architectural Spec Row Kinetic Hover */
+.v-spec-row {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.v-spec-row .v-spec-title {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.v-spec-row:hover .v-spec-title {
+  transform: translateX(6px);
+  color: #ffffff;
+}
+
+/* 6. TV Stage Subtle 3D Hover Lift */
+.v-tv-bezel {
+  transition:
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease,
+    box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v-tv-bezel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 42px 110px rgba(0, 0, 0, 0.85);
+}
+
+/* 7. Minimal Link Animated Underline */
+.v-link-underline {
+  position: relative;
+}
+
+.v-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v-link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-hero-line,
+  .v-hero-line-delay,
+  .v-hero-fade,
+  .v-hero-actions,
+  .v-stage-enter,
+  .v-screen-swap,
+  .v-cinema-glow,
+  .v-marquee-track,
+  .v-scroll-progress {
+    animation: none !important;
+  }
+  .v-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
