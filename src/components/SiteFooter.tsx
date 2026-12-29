@@ -12,7 +12,7 @@ export function SiteFooter({ locale = 'pt-BR', supportEmail }: SiteFooterProps) 
 
   return (
     <footer className="border-t border-white/[0.06]">
-      <div className="mx-auto max-w-5xl px-5 py-10 space-y-6">
+      <div className="mx-auto max-w-5xl px-4 sm:px-5 py-10 space-y-6">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
             <img src="/brand/vistuno-mark.png" alt="VISTUNO" className="h-5 w-5 object-contain" />
@@ -21,7 +21,10 @@ export function SiteFooter({ locale = 'pt-BR', supportEmail }: SiteFooterProps) 
             </span>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-muted">
+            <Link href="/guia" className="v-link-underline hover:text-ink transition">
+              Manual &amp; Guia
+            </Link>
             <Link href="/download" className="v-link-underline hover:text-ink transition">
               {t.downloads}
             </Link>
@@ -37,10 +40,24 @@ export function SiteFooter({ locale = 'pt-BR', supportEmail }: SiteFooterProps) 
             <Link href="/excluir-conta" className="v-link-underline hover:text-ink transition">
               {t.deleteAccount}
             </Link>
-            <Link href="/admin" className="v-link-underline hover:text-ink transition">
-              {t.admin}
-            </Link>
           </nav>
+        </div>
+
+        {/* SEO Technical Guides Row */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/[0.05] pt-4 text-[11px] text-muted/85">
+          <span className="font-mono text-muted/60">Guias:</span>
+          <Link href="/guia/instalar-android-tv" className="hover:text-ink transition">
+            Instalar na Android TV &amp; Fire TV
+          </Link>
+          <Link href="/guia/configurar-m3u-xtream" className="hover:text-ink transition">
+            Configurar M3U &amp; Xtream Codes
+          </Link>
+          <Link href="/guia/epg-buffer" className="hover:text-ink transition">
+            EPG 24h &amp; Buffer Antitravamento
+          </Link>
+          <Link href="/admin" className="hover:text-ink transition sm:ml-auto">
+            {t.admin}
+          </Link>
         </div>
 
         <div className="flex flex-col items-start justify-between gap-2 border-t border-white/[0.05] pt-5 text-[11px] text-muted sm:flex-row sm:items-center">

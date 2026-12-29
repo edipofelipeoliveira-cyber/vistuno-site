@@ -34,11 +34,11 @@ export default async function PrivacyPage() {
   const { config } = await getPublicSiteData();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col">
       <ScrollRevealObserver />
       <SiteHeader webAppUrl={config.web_app_url} />
 
-      <main className="flex-1 mx-auto w-full max-w-5xl px-5 pt-16 pb-24">
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-5 pt-12 sm:pt-16 pb-24">
         <div className="space-y-4 border-b border-white/[0.08] pb-10">
           <Link
             href="/"
@@ -160,41 +160,40 @@ export default async function PrivacyPage() {
               <h2 className="font-display text-lg font-semibold text-ink">
                 6. Declaração de Segurança de Dados (Google Play Data Safety)
               </h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-white/10 font-mono text-muted">
-                      <th className="py-3 pr-3 font-normal">Categoria</th>
-                      <th className="py-3 px-3 font-normal">Sem conta</th>
-                      <th className="py-3 px-3 font-normal">Com conta</th>
-                      <th className="py-3 px-3 font-normal">Terceiros</th>
-                      <th className="py-3 pl-3 font-normal">Trânsito</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
-                    <tr>
-                      <td className="py-3 pr-3 font-medium text-ink">E-mail / ID / 2FA</td>
-                      <td className="py-3 px-3">Não</td>
-                      <td className="py-3 px-3 text-ink">Sim (autenticação)</td>
-                      <td className="py-3 px-3">Não</td>
-                      <td className="py-3 pl-3 font-mono">HTTPS / TLS</td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 pr-3 font-medium text-ink">Playlists / Histórico / Favoritos</td>
-                      <td className="py-3 px-3">Local</td>
-                      <td className="py-3 px-3">Local</td>
-                      <td className="py-3 px-3">Não</td>
-                      <td className="py-3 pl-3 font-mono">HTTPS / TLS</td>
-                    </tr>
-                    <tr>
-                      <td className="py-3 pr-3 font-medium text-ink">Localização / Contatos / Anúncios</td>
-                      <td className="py-3 px-3">Não</td>
-                      <td className="py-3 px-3">Não</td>
-                      <td className="py-3 px-3">Não</td>
-                      <td className="py-3 pl-3 font-mono">—</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div className="divide-y divide-white/[0.06] border-y border-white/[0.06] text-xs">
+                {[
+                  {
+                    cat: 'E-mail / ID / 2FA',
+                    guest: 'Não coletado',
+                    account: 'Sim (autenticação)',
+                    thirdParty: 'Não compartilhado',
+                    transit: 'HTTPS / TLS',
+                  },
+                  {
+                    cat: 'Playlists / Histórico / Favoritos',
+                    guest: 'Apenas local',
+                    account: 'Apenas local',
+                    thirdParty: 'Não compartilhado',
+                    transit: 'HTTPS / TLS',
+                  },
+                  {
+                    cat: 'Localização / Contatos / Anúncios',
+                    guest: 'Não coletado',
+                    account: 'Não coletado',
+                    thirdParty: 'Não compartilhado',
+                    transit: '—',
+                  },
+                ].map((row) => (
+                  <div key={row.cat} className="py-3.5 space-y-1.5">
+                    <p className="font-medium text-ink">{row.cat}</p>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] sm:grid-cols-4">
+                      <span>Sem conta: <strong className="font-normal text-ink/90">{row.guest}</strong></span>
+                      <span>Com conta: <strong className="font-normal text-ink/90">{row.account}</strong></span>
+                      <span>Terceiros: <strong className="font-normal text-ink/90">{row.thirdParty}</strong></span>
+                      <span className="font-mono">Trânsito: {row.transit}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
 

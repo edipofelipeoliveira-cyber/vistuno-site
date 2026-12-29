@@ -35,11 +35,11 @@ export default async function TermsPage() {
   const { config } = await getPublicSiteData();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col">
       <ScrollRevealObserver />
       <SiteHeader webAppUrl={config.web_app_url} />
 
-      <main className="flex-1 mx-auto w-full max-w-5xl px-5 pt-16 pb-24">
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-5 pt-12 sm:pt-16 pb-24">
         <div className="space-y-4 border-b border-white/[0.08] pb-10">
           <Link
             href="/"

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, Copy, Download, Send, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Copy, Download, Send, X } from 'lucide-react';
 import { COPY, detectBrowserLocale, SUPPORTED_LOCALES, type Locale } from '@/lib/i18n';
 import type { Plan, Release, SiteConfig } from '@/lib/types';
 import { createVistunoBrowserClient } from '@/lib/supabase/client';
@@ -16,6 +16,33 @@ interface LandingClientProps {
   releases: Release[];
 }
 
+const DEMO_SCREENS = [
+  {
+    id: 'home',
+    label: 'Início',
+    src: '/screenshots/vistuno-home-demo.jpg',
+    caption: 'Tela inicial limpa em 16:9 com barra flutuante minimalista e foco D-Pad em destaque.',
+  },
+  {
+    id: 'player',
+    label: 'Player & Buffer',
+    src: '/screenshots/vistuno-player-demo.jpg',
+    caption: 'Player sem poluição no topo: controles centralizados, qualidade, áudio, legendas e 5 níveis de buffer.',
+  },
+  {
+    id: 'epg',
+    label: 'TV ao Vivo & EPG',
+    src: '/screenshots/vistuno-epg-demo.jpg',
+    caption: 'Guia de programação EPG 24h automático, agrupamento de sinais e visualização direta.',
+  },
+  {
+    id: 'kids',
+    label: 'Espaço Infantil',
+    src: '/screenshots/vistuno-kids-demo.jpg',
+    caption: 'Ambiente infantil separado com cenários próprios, filtros em 3 níveis e saída travada por PIN.',
+  },
+];
+
 const FORMAT_MARQUEE = [
   'Android TV',
   'Google TV',
@@ -27,48 +54,48 @@ const FORMAT_MARQUEE = [
   'HLS & MPEG-TS',
   'Buffer 6s–120s',
   'D-Pad Multi-TV',
+  'Temas Editáveis',
   'Zero Anúncios',
-  'Sem Conteúdo Incluso',
 ];
 
 const USAGE_STEPS = [
   {
     num: '01',
-    title: 'Abrir ou instalar o reprodutor',
-    body: 'Acesse o Web App diretamente pelo navegador ou baixe o APK oficial para Android TV, Google TV ou Fire TV na página de Downloads.',
+    title: 'Abrir no navegador ou instalar na TV',
+    body: 'Acesse o Web App imediatamente ou instale o APK oficial na Android TV, Google TV ou Fire TV sem precisar criar conta.',
   },
   {
     num: '02',
-    title: 'Conectar sua própria lista',
-    body: 'Insira uma URL M3U/M3U8, arquivo local ou credenciais Xtream Codes de sua titularidade. O VISTUNO não fornece nem hospeda listas.',
+    title: 'Conectar sua própria playlist',
+    body: 'Informe uma URL M3U/M3U8, arquivo local ou credenciais Xtream Codes de sua responsabilidade. O VISTUNO não inclui listas.',
   },
   {
     num: '03',
-    title: 'Organizar e reproduzir',
-    body: 'Navegue pelo controle remoto, consulte o guia EPG 24h, ajuste o buffer antitravamento e separe perfis ou controle parental por PIN.',
+    title: 'Ajustar do seu jeito e reproduzir',
+    body: 'Personalize cores, barra de menu, tamanho das capas e perfil de buffer, navegando de forma direta pelo controle remoto.',
   },
 ];
 
 const CAPABILITIES = [
   {
     num: '01',
-    title: 'Reprodutor neutro e local',
-    body: 'Lê listas M3U, M3U8 e API Xtream Codes diretamente a partir do seu aparelho. Playlists, histórico e favoritos permanecem armazenados localmente.',
+    title: 'Visual prático, limpo e direto ao ponto',
+    body: 'Interface desenhada para eliminar poluição na tela da TV. Abra o aplicativo, acesse suas categorias e dê play em segundos, sem banners ou anúncios.',
   },
   {
     num: '02',
-    title: 'Player interno com controle de buffer',
-    body: 'Linha do tempo interativa, seleção de qualidade, faixas e saída de áudio, legendas, proporção de tela, 5 perfis de buffer (6s a 120s) e opção de player externo.',
+    title: 'Edição e personalização completa da interface',
+    body: 'Escolha temas prontos ou defina cores próprias de destaque e fundo, alterne a barra flutuante entre topo e lateral, ajuste o tamanho das capas (P/M/G), animações e sons de navegação.',
   },
   {
     num: '03',
-    title: 'Controle remoto Multi-TV',
-    body: 'Navegação D-Pad em 120fps compatível com Android TV, Google TV, Fire TV, Mi Box, Samsung e LG, com remapeamento de botões e menu rápido ao segurar OK.',
+    title: 'Controle remoto Multi-TV, Clique Longo e Remapeamento',
+    body: 'Navegação D-Pad em 120fps compatível com Android TV, Google TV, Fire TV, Mi Box, Samsung e LG. Segure OK por 3s em qualquer item para ações rápidas e remapeie qualquer botão.',
   },
   {
     num: '04',
-    title: 'EPG 24h, Perfis e Controle Parental',
-    body: 'Guia de programação com atualização diária automática, agrupamento de sinais (4K/FHD/HD/SD), Multi-Tela e espaço infantil com PIN de 4 dígitos.',
+    title: 'Player interno com Buffer, EPG 24h e Perfis Isolados',
+    body: '5 perfis de buffer antitravamento (6s a 120s), troca de áudio, legendas e player externo. Guia EPG com cache diário automático, Multi-Tela e até 3 perfis independentes com PIN parental.',
   },
 ];
 
@@ -101,7 +128,7 @@ export function LandingClient({ config }: LandingClientProps) {
   }, [locale]);
 
   const t = COPY[locale];
-  const activeScreen = t.screens.tabs[activeScreenIdx] ?? t.screens.tabs[0];
+  const activeScreen = DEMO_SCREENS[activeScreenIdx] ?? DEMO_SCREENS[0];
 
   const handleCopyDownloader = () => {
     if (!config.downloader_code) return;
@@ -140,47 +167,47 @@ export function LandingClient({ config }: LandingClientProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col">
       <ScrollRevealObserver />
       <SiteHeader locale={locale} onChangeLocale={setLocale} webAppUrl={config.web_app_url} />
 
-      <main className="flex-1">
+      <main className="flex-1 w-full max-w-full">
         {/* ================================================================ */}
-        {/* 1. FACTUAL UTILITY HERO + REAL TV INTERFACE STAGE                */}
+        {/* 1. FACTUAL UTILITY HERO + ILLUSTRATIVE 16:9 TV INTERFACE STAGE   */}
         {/* ================================================================ */}
         <section className="relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="v-cinema-glow pointer-events-none absolute left-1/2 top-[42%] h-[320px] w-[680px] max-w-[90vw] rounded-full bg-accent/[0.08] blur-[120px]"
+            className="v-cinema-glow pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[520px] max-w-[90vw] rounded-full bg-accent/[0.07] blur-[110px]"
           />
 
-          <div className="relative mx-auto max-w-5xl px-5 pt-20 pb-20 md:pt-28 md:pb-24">
+          <div className="relative mx-auto max-w-5xl px-4 sm:px-5 pt-14 pb-16 sm:pt-20 sm:pb-20 md:pt-24 md:pb-24">
             <div className="mx-auto max-w-3xl text-center">
               <h1
-                className="font-display font-bold tracking-[-0.04em] text-ink leading-[1.04]"
-                style={{ fontSize: 'clamp(2.3rem, 5.6vw, 4.4rem)' }}
+                className="font-display font-bold tracking-[-0.04em] text-ink leading-[1.06]"
+                style={{ fontSize: 'clamp(2rem, 5.4vw, 4.2rem)' }}
               >
                 <span className="block overflow-hidden">
                   <span className="v-hero-line block">VISTUNO</span>
                 </span>
                 <span className="block overflow-hidden">
                   <span className="v-hero-line-delay block text-ink/70">
-                    Reprodutor de mídia para suas playlists.
+                    Reprodutor de mídia prático e personalizável.
                   </span>
                 </span>
               </h1>
 
-              <p className="v-hero-fade mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted">
-                Aplicativo reprodutor gratuito e sem anúncios para organizar listas M3U, M3U8 e
-                Xtream Codes em Android TV, Google TV, Fire TV e navegador.
+              <p className="v-hero-fade mx-auto mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-muted">
+                Aplicativo reprodutor gratuito e sem anúncios para suas listas M3U, M3U8 e Xtream
+                Codes em Android TV, Google TV, Fire TV e navegador.
               </p>
 
-              <div className="v-hero-actions mt-8 flex flex-wrap items-center justify-center gap-3">
+              <div className="v-hero-actions mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
                 <a
                   href={config.web_app_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-ink transition duration-200 hover:brightness-105"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-ink transition duration-200 hover:brightness-105"
                 >
                   <span>Abrir Web App</span>
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -188,46 +215,54 @@ export function LandingClient({ config }: LandingClientProps) {
 
                 <Link
                   href="/download"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-surface/80 px-6 py-3 text-sm font-medium text-ink transition duration-200 hover:border-white/25 hover:bg-elevated"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/12 bg-surface/80 px-6 py-3 text-sm font-medium text-ink transition duration-200 hover:border-white/25 hover:bg-elevated"
                 >
                   <Download className="h-4 w-4 text-muted" />
                   <span>Downloads (v{config.app_version})</span>
                 </Link>
+
+                <Link
+                  href="/guia"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 px-5 py-3 text-sm font-medium text-muted transition duration-200 hover:border-white/25 hover:text-ink"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>Manual de Uso</span>
+                </Link>
               </div>
 
-              <p className="v-hero-actions mx-auto mt-5 max-w-xl text-xs leading-relaxed text-muted/85">
-                Aviso importante: o VISTUNO é exclusivamente um reprodutor de mídia. Não fornece, não
+              <p className="v-hero-actions mx-auto mt-5 max-w-xl text-[11px] sm:text-xs leading-relaxed text-muted/85">
+                Aviso legal: o VISTUNO é exclusivamente um reprodutor de mídia. Não fornece, não
                 hospeda e não comercializa canais de TV, filmes, séries ou playlists IPTV.
               </p>
             </div>
 
-            {/* Real 16:9 Interface Stage */}
-            <div className="v-stage-enter mt-14 md:mt-16">
-              <div className="v-tv-bezel rounded-[20px] border border-white/10 bg-[#050608] p-2 sm:p-3 shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
+            {/* 16:9 Illustrative Real-Interface Stage (100% fictitious content) */}
+            <div className="v-stage-enter mt-12 sm:mt-14">
+              <div className="v-tv-bezel rounded-2xl sm:rounded-[20px] border border-white/10 bg-[#050608] p-1.5 sm:p-2.5 shadow-[0_28px_80px_rgba(0,0,0,0.75)]">
                 <button
                   type="button"
                   onClick={() => setLightboxSrc({ src: activeScreen.src, caption: activeScreen.caption })}
-                  className="relative block w-full aspect-video overflow-hidden rounded-[13px] bg-ground cursor-zoom-in"
+                  className="relative block w-full aspect-video overflow-hidden rounded-[11px] sm:rounded-[13px] bg-ground cursor-zoom-in"
                 >
                   <img
                     key={activeScreen.id}
                     src={activeScreen.src}
-                    alt={activeScreen.label}
+                    alt={`${activeScreen.label} — interface ilustrativa VISTUNO`}
                     className="v-screen-swap h-full w-full object-cover"
                   />
                 </button>
               </div>
 
-              <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
-                <div className="flex flex-wrap items-center justify-center gap-5">
-                  {t.screens.tabs.map((tab, idx) => {
+              <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-x-5 gap-y-2 w-full sm:w-auto">
+                  {DEMO_SCREENS.map((tab, idx) => {
                     const active = activeScreenIdx === idx;
                     return (
                       <button
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveScreenIdx(idx)}
-                        className={`relative pb-1.5 text-xs font-medium transition cursor-pointer ${
+                        className={`relative pb-1.5 text-xs font-medium transition cursor-pointer text-center ${
                           active ? 'text-ink' : 'text-muted hover:text-ink'
                         }`}
                       >
@@ -242,10 +277,14 @@ export function LandingClient({ config }: LandingClientProps) {
                   })}
                 </div>
 
-                <p className="text-xs text-muted text-center sm:text-right max-w-md">
+                <p className="text-xs text-muted text-center sm:text-right max-w-md leading-relaxed">
                   {activeScreen.caption}
                 </p>
               </div>
+
+              <p className="mt-3 text-center text-[11px] text-muted/65">
+                Imagens ilustrativas baseadas na interface real do VISTUNO com títulos e canais 100% fictícios.
+              </p>
             </div>
           </div>
         </section>
@@ -253,11 +292,11 @@ export function LandingClient({ config }: LandingClientProps) {
         {/* ================================================================ */}
         {/* 2. QUIET FORMATS & PLATFORMS MARQUEE                             */}
         {/* ================================================================ */}
-        <section className="v-hairline-glow border-y border-white/[0.06] py-4">
-          <div className="v-marquee-mask overflow-hidden">
-            <div className="v-marquee-track gap-10 pr-10 font-mono text-xs text-muted">
+        <section className="v-hairline-glow w-full max-w-full overflow-hidden border-y border-white/[0.06] py-3.5">
+          <div className="v-marquee-mask w-full max-w-full overflow-hidden">
+            <div className="v-marquee-track gap-8 pr-8 font-mono text-[11px] sm:text-xs text-muted">
               {[...FORMAT_MARQUEE, ...FORMAT_MARQUEE].map((item, i) => (
-                <span key={`${item}-${i}`} className="inline-flex items-center gap-10 shrink-0">
+                <span key={`${item}-${i}`} className="inline-flex items-center gap-8 shrink-0">
                   <span>{item}</span>
                   <span className="h-1 w-1 rounded-full bg-white/20" />
                 </span>
@@ -267,29 +306,36 @@ export function LandingClient({ config }: LandingClientProps) {
         </section>
 
         {/* ================================================================ */}
-        {/* 3. FACTUAL USAGE GUIDE + TECHNICAL CAPABILITIES                  */}
+        {/* 3. FACTUAL USAGE GUIDE + OBJECTIVE CAPABILITIES                  */}
         {/* ================================================================ */}
-        <section id="recursos" className="mx-auto max-w-5xl px-5 py-24 md:py-28 space-y-24">
+        <section id="recursos" className="mx-auto max-w-5xl px-4 sm:px-5 py-16 sm:py-24 space-y-16 sm:space-y-24">
           {/* Como usar */}
           <div>
-            <div className="v-reveal max-w-xl">
+            <div className="v-reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <h2
                 className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
-                style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.6rem)' }}
+                style={{ fontSize: 'clamp(1.6rem, 3.6vw, 2.5rem)' }}
               >
                 Como utilizar o reprodutor
               </h2>
+              <Link
+                href="/guia"
+                className="v-link-underline inline-flex items-center gap-1.5 text-xs font-medium text-accent self-start sm:self-auto"
+              >
+                <span>Ver manual completo e funções</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-8 border-t border-white/[0.07] pt-10 md:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-8 border-t border-white/[0.07] pt-8 md:grid-cols-3">
               {USAGE_STEPS.map((step, idx) => (
                 <div
                   key={step.num}
-                  className="v-reveal space-y-3"
-                  style={{ transitionDelay: `${idx * 80}ms` }}
+                  className="v-reveal space-y-2.5"
+                  style={{ transitionDelay: `${idx * 70}ms` }}
                 >
                   <span className="font-mono text-xs text-accent">{step.num}</span>
-                  <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-ink">
+                  <h3 className="font-display text-base sm:text-lg font-semibold tracking-[-0.02em] text-ink">
                     {step.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-muted">{step.body}</p>
@@ -303,21 +349,21 @@ export function LandingClient({ config }: LandingClientProps) {
             <div className="v-reveal max-w-xl">
               <h2
                 className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
-                style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.6rem)' }}
+                style={{ fontSize: 'clamp(1.6rem, 3.6vw, 2.5rem)' }}
               >
-                Recursos do aplicativo
+                O que o aplicativo oferece
               </h2>
             </div>
 
-            <div className="mt-12 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+            <div className="mt-10 divide-y divide-white/[0.07] border-y border-white/[0.07]">
               {CAPABILITIES.map((cap, idx) => (
                 <div
                   key={cap.num}
-                  className="v-reveal v-spec-row grid grid-cols-1 gap-3 py-7 md:grid-cols-12 md:items-baseline md:gap-8"
-                  style={{ transitionDelay: `${idx * 65}ms` }}
+                  className="v-reveal v-spec-row grid grid-cols-1 gap-2.5 py-6 sm:py-7 md:grid-cols-12 md:items-baseline md:gap-8"
+                  style={{ transitionDelay: `${idx * 60}ms` }}
                 >
                   <span className="font-mono text-xs text-muted md:col-span-1">{cap.num}</span>
-                  <h3 className="v-spec-title font-display text-lg font-semibold tracking-[-0.02em] text-ink/95 md:col-span-5">
+                  <h3 className="v-spec-title font-display text-base sm:text-lg font-semibold tracking-[-0.02em] text-ink/95 md:col-span-5">
                     {cap.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-muted md:col-span-6">{cap.body}</p>
@@ -328,87 +374,44 @@ export function LandingClient({ config }: LandingClientProps) {
         </section>
 
         {/* ================================================================ */}
-        {/* 4. ACCESS MODES + LEGAL DOCUMENTATION & USER CENTER DIRECTORY    */}
+        {/* 4. DIRECT UTILITY DIRECTORY & SUPPORT / DMCA                     */}
         {/* ================================================================ */}
-        <section id="modos" className="v-hairline-glow border-t border-white/[0.06]">
-          <div className="mx-auto max-w-5xl px-5 py-24 space-y-16">
-            <div className="v-reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div className="max-w-lg space-y-2">
-                <h2
-                  className="font-display font-bold tracking-[-0.035em] text-ink leading-[1.08]"
-                  style={{ fontSize: 'clamp(1.65rem, 3.2vw, 2.3rem)' }}
-                >
-                  Modos de uso (fase v1.0 gratuita)
-                </h2>
-                <p className="text-sm text-muted">
-                  O uso do reprodutor não exige conta. Criar uma conta gratuita na Central do Usuário
-                  habilita proteção 2FA e sincronização de limites.
-                </p>
-              </div>
-
-              {config.downloader_code && (
+        <section className="v-hairline-glow border-t border-white/[0.06]">
+          <div className="mx-auto max-w-5xl px-4 sm:px-5 py-16 sm:py-20 space-y-12">
+            {config.downloader_code && (
+              <div className="v-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-surface/60 px-4 py-3.5">
+                <div className="text-xs text-muted">
+                  Instalação rápida na Android TV / Fire TV via app <span className="text-ink font-medium">Downloader</span>:
+                </div>
                 <button
                   type="button"
                   onClick={handleCopyDownloader}
-                  className="inline-flex items-center gap-3 self-start rounded-full border border-white/10 bg-surface px-4 py-2 text-xs text-muted hover:border-white/25 hover:text-ink transition cursor-pointer"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-ground px-3.5 py-1.5 text-xs text-ink hover:border-accent/40 transition cursor-pointer"
                 >
-                  <span>Código Downloader</span>
-                  <span className="font-mono font-semibold text-ink">{config.downloader_code}</span>
-                  {copiedCode ? <Check className="h-3.5 w-3.5 text-accent" /> : <Copy className="h-3.5 w-3.5" />}
+                  <span className="font-mono font-semibold text-accent">{config.downloader_code}</span>
+                  {copiedCode ? <Check className="h-3.5 w-3.5 text-accent" /> : <Copy className="h-3.5 w-3.5 text-muted" />}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
-            <div className="v-reveal overflow-x-auto">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-white/10 text-xs font-mono text-muted">
-                    <th className="py-3 pr-4 font-normal">Item</th>
-                    <th className="py-3 px-4 font-normal">Sem conta</th>
-                    <th className="py-3 px-4 font-medium text-accent">Conta grátis ({config.trial_days} dias)</th>
-                    <th className="py-3 pl-4 font-normal">Após {config.trial_days} dias</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.06] text-xs sm:text-sm">
-                  {[
-                    ['Anúncios', 'Nenhum', 'Nenhum', 'Nenhum'],
-                    ['Playlists M3U / Xtream', '1 lista', 'Ilimitadas', '1 lista'],
-                    ['Player interno + Buffer', 'Completo', 'Completo', 'Completo'],
-                    ['Perfis locais isolados', '1 perfil', 'Até 3 perfis', '1 perfil'],
-                    ['TV ao Vivo + EPG 24h', 'Sim', 'Sim + Multi-Tela', 'Sim'],
-                    ['Espaço Infantil (PIN)', 'Com conta', 'Completo (4 cenários)', 'Básico (1 cenário)'],
-                  ].map(([feat, guest, trial, limited]) => (
-                    <tr key={feat} className="transition hover:bg-white/[0.02]">
-                      <td className="py-3.5 pr-4 font-medium text-ink">{feat}</td>
-                      <td className="py-3.5 px-4 text-muted">{guest}</td>
-                      <td className="py-3.5 px-4 text-ink">{trial}</td>
-                      <td className="py-3.5 pl-4 text-muted">{limited}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Direct Utility Directory: Legal, Downloads, User Center */}
-            <div className="v-reveal grid grid-cols-1 gap-3 border-t border-white/[0.07] pt-12 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Direct Utility Directory */}
+            <div className="v-reveal grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { href: '/download', title: 'Downloads & APK', desc: 'Web App, Android TV, SHA-256 e histórico.' },
-                { href: '/conta', title: 'Central do Usuário', desc: 'Situação cadastral, 2FA, senha e dispositivos.' },
-                { href: '/termos', title: 'Termos de Uso', desc: 'Regras de uso do reprodutor e DMCA.' },
-                { href: '/privacidade', title: 'Privacidade', desc: 'LGPD, GDPR, Data Safety e exclusão de dados.' },
+                { href: '/guia', title: 'Manual & Funções', desc: 'Guia prático de listas, controle remoto, buffer e edição.' },
+                { href: '/download', title: 'Downloads & APK', desc: 'Web App, Android TV, SHA-256 e histórico de versões.' },
+                { href: '/conta', title: 'Central do Usuário', desc: 'Situação cadastral, 2FA, dispositivos e exclusão.' },
+                { href: '/termos', title: 'Termos & Privacidade', desc: 'Regras de reprodutor neutro, DMCA e LGPD/GDPR.' },
               ].map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="v-row-lift group rounded-xl border border-white/[0.08] bg-surface/60 p-4 flex flex-col justify-between gap-3"
+                  className="v-row-lift group rounded-xl border border-white/[0.08] bg-surface/60 p-4 flex flex-col justify-between gap-2.5"
                 >
-                  <div>
-                    <div className="flex items-center justify-between text-sm font-display font-semibold text-ink">
-                      <span>{item.title}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent" />
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{item.desc}</p>
+                  <div className="flex items-center justify-between text-sm font-display font-semibold text-ink">
+                    <span>{item.title}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent shrink-0" />
                   </div>
+                  <p className="text-xs leading-relaxed text-muted">{item.desc}</p>
                 </Link>
               ))}
             </div>
@@ -521,7 +524,7 @@ export function LandingClient({ config }: LandingClientProps) {
               <X className="h-4 w-4" />
             </button>
             <img src={lightboxSrc.src} alt={lightboxSrc.caption} className="w-full h-auto" />
-            <div className="border-t border-white/10 px-5 py-3 text-xs text-muted">
+            <div className="border-t border-white/10 px-4 sm:px-5 py-3 text-xs text-muted">
               {lightboxSrc.caption}
             </div>
           </div>

@@ -147,10 +147,10 @@ const PT_COPY: SiteCopy = {
     label: 'Interface Real do Aplicativo',
     title: 'Projetado para a tela grande — sem poluição visual',
     tabs: [
-      { id: 'movies', label: 'Catálogo Filmes', src: '/screenshots/screen-movies.jpg', caption: 'Grade inteligente com agrupamento automático de versões (4K / FHD / HD) e busca instantânea.' },
-      { id: 'hero', label: 'Home Full-Bleed', src: '/screenshots/screen-hero.jpg', caption: 'Carrossel cinematográfico 16:9 com rotação automática a cada 24h e Top 10 diário.' },
-      { id: 'kids', label: 'VISTUNO KIDS', src: '/screenshots/screen-kids.jpg', caption: 'Ambiente infantil separado com 4 mundos ilustrados, 3 níveis de filtro, Sessão Bíblica e saída por PIN.' },
-      { id: 'profiles', label: 'Perfis Isolados', src: '/screenshots/screen-profiles.jpg', caption: 'Até 3 perfis independentes com avatares 3D, histórico, favoritos e temas próprios.' },
+      { id: 'home', label: 'Início', src: '/screenshots/vistuno-home-demo.jpg', caption: 'Tela inicial limpa em 16:9 com barra flutuante minimalista e foco D-Pad em destaque.' },
+      { id: 'player', label: 'Player & Buffer', src: '/screenshots/vistuno-player-demo.jpg', caption: 'Player sem poluição no topo: controles centralizados, qualidade, áudio, legendas e 5 níveis de buffer.' },
+      { id: 'epg', label: 'TV ao Vivo & EPG', src: '/screenshots/vistuno-epg-demo.jpg', caption: 'Guia de programação EPG 24h automático, agrupamento de sinais e visualização direta.' },
+      { id: 'kids', label: 'Espaço Infantil', src: '/screenshots/vistuno-kids-demo.jpg', caption: 'Ambiente infantil separado com cenários próprios, filtros em 3 níveis e saída travada por PIN.' },
     ],
   },
   features: {
@@ -275,10 +275,10 @@ const EN_COPY: SiteCopy = {
     label: 'Real Application Interface',
     title: 'Built for the living-room screen — zero clutter',
     tabs: [
-      { id: 'movies', label: 'Movies Grid', src: '/screenshots/screen-movies.jpg', caption: 'Smart catalog with automatic 4K/FHD/HD version grouping and instant search.' },
-      { id: 'hero', label: 'Full-Bleed Home', src: '/screenshots/screen-hero.jpg', caption: '16:9 widescreen hero carousel with automatic 24h rotation and daily Top 10.' },
-      { id: 'kids', label: 'VISTUNO KIDS', src: '/screenshots/screen-kids.jpg', caption: 'Dedicated kid-safe space with 4 illustrated worlds, 3-level filtering, and PIN exit lock.' },
-      { id: 'profiles', label: 'Isolated Profiles', src: '/screenshots/screen-profiles.jpg', caption: 'Up to 3 isolated profiles with 3D avatars, separate history, favorites, and custom themes.' },
+      { id: 'home', label: 'Home', src: '/screenshots/vistuno-home-demo.jpg', caption: 'Clean 16:9 widescreen interface with minimal floating bar and D-Pad focus.' },
+      { id: 'player', label: 'Player & Buffer', src: '/screenshots/vistuno-player-demo.jpg', caption: 'Zero top-bar clutter: centered playback controls, quality, audio, subtitles, and 5 buffer presets.' },
+      { id: 'epg', label: 'Live TV & EPG', src: '/screenshots/vistuno-epg-demo.jpg', caption: 'Automatic 24h XMLTV EPG guide, channel grouping, and instant live preview.' },
+      { id: 'kids', label: 'Kids Space', src: '/screenshots/vistuno-kids-demo.jpg', caption: 'Dedicated kid-safe space with illustrated scenes, 3-level filtering, and PIN exit lock.' },
     ],
   },
   features: {

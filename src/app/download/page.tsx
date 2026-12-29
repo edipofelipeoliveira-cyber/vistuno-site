@@ -39,11 +39,11 @@ export default async function DownloadPage() {
   const latestAndroid = releases.find((r) => r.platform === 'android_tv' && r.is_latest);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col">
       <ScrollRevealObserver />
       <SiteHeader webAppUrl={config.web_app_url} />
 
-      <main className="flex-1 mx-auto w-full max-w-5xl px-5 pt-16 pb-24 space-y-20">
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-5 pt-12 sm:pt-16 pb-24 space-y-16 sm:space-y-20">
         {/* Masked Header */}
         <div className="space-y-5">
           <Link
